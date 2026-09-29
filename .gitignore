@@ -1,0 +1,4 @@
+AMBEserver
+*.o
+*.bak*
+__pycache__/

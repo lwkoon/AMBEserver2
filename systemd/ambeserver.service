@@ -1,0 +1,27 @@
+# AMBEserver2 - USB AMBE3000 vocoder served on UDP (default port 2460)
+#
+# Edit ExecStart for your system:
+#   -i  the stick's serial device. Prefer the stable /dev/serial/by-id/... name (ls /dev/serial/by-id/):
+#       after a USB reset the adapter can come back as ttyUSB1 instead of ttyUSB0.
+#   -s  baud rate of the stick (230400 for most AMBE3000 USB sticks, 460800 for some newer ThumbDV)
+#   -a  optional allow list, e.g.  -a 203.0.113.10,198.51.100.0/24
+#   -f  add if your USB-serial adapter has no RTS/CTS wires
+#
+# Then:  sudo systemctl daemon-reload && sudo systemctl enable --now ambeserver
+#        journalctl -u ambeserver -f
+
+[Unit]
+Description=AMBEserver2 - USB AMBE3000 vocoder on UDP 2460
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/AMBEserver -s 230400 -i /dev/serial/by-id/CHANGE-ME -p 2460
+Restart=always
+RestartSec=5
+# Older systemd (e.g. Raspberry Pi / Arch ARM from 2018) uses StartLimitInterval in [Service];
+# newer systemd prefers StartLimitIntervalSec in [Unit]. Both mean "never stop retrying".
+StartLimitInterval=0
+
+[Install]
+WantedBy=multi-user.target
